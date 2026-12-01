@@ -183,7 +183,7 @@ export default function TrackingPortal({ adminOnly = false }: { adminOnly?: bool
       <section className="tracking-hero relative isolate overflow-hidden bg-brand text-white">
         <div aria-hidden="true" className="tracking-hero-photo absolute inset-x-0 top-0 -z-10 lg:inset-y-0 lg:left-[36%]" />
         <div className="tracking-hero-content relative mx-auto max-w-[1320px] px-5 pb-12 sm:px-8 lg:px-10 lg:py-16">
-          <div className="grid max-w-lg gap-8">
+          <div className="grid max-w-lg grid-cols-1 gap-8">
             <div className="animate-rise"><div className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-brand-orange-hover">Envíos en Latinoamérica</div>
               <h1 className="font-display max-w-xl text-4xl font-bold leading-[.98] tracking-[-.05em] sm:text-6xl">Tu paquete,<br /><span className="text-brand-orange">en cada paso.</span></h1>
               <p className="mt-7 max-w-lg text-base leading-7 text-white/80">Consulta el estado de tu envío y revisa su recorrido con tu número de rastreo.</p>
@@ -242,14 +242,12 @@ function SiteFooter() {
 }
 
 function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) { return <div className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm"><div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-light text-brand">{icon}</div><h3 className="font-display text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-black/55">{text}</p></div>; }
-const routePosition = (index: number, count: number) => 4 + (index / (count - 1)) * 92;
 
 function TrackingCard({ shipment, events, onCopy }: { shipment: Shipment; events: Event[]; onCopy: (code: string) => void }) {
   const statusIndex = Math.max(0, statusOptions.indexOf(formatStatus(shipment.current_status)));
-  const progress = routePosition(statusIndex, statusOptions.length);
+  const progress = statusIndex / (statusOptions.length - 1);
   const cities = [shipment.origin, ...(shipment.intermediate_cities ?? []), shipment.destination];
-  const hasIntermediateCities = cities.length > 2;
-  const markerCount = hasIntermediateCities ? cities.length : statusOptions.length;
+  const trackInset = `${50 / cities.length}%`;
 
   return <div className="animate-rise overflow-hidden rounded-[28px] border border-black/10 bg-white shadow-xl shadow-black/5">
     <div className="border-b border-black/10 bg-brand p-6 text-white sm:p-8">
@@ -275,17 +273,13 @@ function TrackingCard({ shipment, events, onCopy }: { shipment: Shipment; events
           <span className="rounded-full bg-brand-orange/15 px-3 py-1 text-xs font-bold text-brand-orange-hover">{formatStatus(shipment.current_status)}</span>
         </div>
         <div className="overflow-x-auto rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange"
-          role={hasIntermediateCities ? 'region' : undefined}
-          aria-label={hasIntermediateCities ? 'Ciudades de la ruta' : undefined}
-          tabIndex={hasIntermediateCities ? 0 : undefined}>
-          <div className="px-3 pb-1 pt-8" style={{ minWidth: hasIntermediateCities ? cities.length * 92 : undefined }}>
-            <div className="relative h-2 rounded-full bg-white/15" role="progressbar" aria-label="Progreso del envío" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(statusIndex / (statusOptions.length - 1) * 100)}>
-              <div className="absolute inset-y-0 left-0 rounded-full bg-brand-orange transition-[width] duration-1000 ease-out motion-reduce:transition-none" style={{ width: `${progress}%` }} />
-              {Array.from({ length: markerCount }, (_, index) => {
-                const position = routePosition(index, markerCount);
-                return <span key={index} aria-hidden="true" className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-colors duration-500 ${position <= progress ? 'border-brand-orange-hover bg-brand-orange' : 'border-brand-platinum bg-brand-dark'}`} style={{ left: `${position}%` }} />;
-              })}
-              <span className="shipment-marker absolute top-1/2 z-10 -translate-x-1/2 -translate-y-[85%] text-brand-orange" style={{ left: `${progress}%` }} aria-hidden="true">
+          role="region" aria-label="Ciudades de la ruta" tabIndex={0}>
+          <div className="relative pb-1 pt-10" style={{ minWidth: cities.length * 92 }}>
+            <div className="absolute top-[42px] h-2 rounded-full bg-white/15"
+              style={{ left: trackInset, right: trackInset }}
+              role="progressbar" aria-label="Progreso del envío" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+              <div className="absolute inset-y-0 left-0 rounded-full bg-brand-orange transition-[width] duration-1000 ease-out motion-reduce:transition-none" style={{ width: `${progress * 100}%` }} />
+              <span className="shipment-marker absolute bottom-full z-10 mb-2 -translate-x-1/2 text-brand-orange" style={{ left: `${progress * 100}%` }} aria-hidden="true">
                 <span className="delivery-van">
                   <span className="delivery-van-body"><span>Fed<span>Ex</span></span></span>
                   <span className="delivery-van-cab" />
@@ -294,23 +288,14 @@ function TrackingCard({ shipment, events, onCopy }: { shipment: Shipment; events
                 </span>
               </span>
             </div>
-            <ol className="mt-3 grid grid-cols-1 grid-rows-1 text-[11px] font-medium text-white/85" aria-label="Ruta del envío">
-              {cities.map((city, index) => {
-                const isOrigin = index === 0;
-                const isDestination = index === cities.length - 1;
-                const position = routePosition(index, cities.length);
-                return (
-                  <li key={index} className="col-start-1 row-start-1 min-w-0 break-words"
-                    style={{
-                      width: `${100 / cities.length}%`,
-                      marginLeft: `${isOrigin ? 0 : isDestination ? 100 - 100 / cities.length : position}%`,
-                      transform: isOrigin || isDestination ? undefined : 'translateX(-50%)',
-                      textAlign: isOrigin ? 'left' : isDestination ? 'right' : 'center',
-                    }}>
-                    {formatShipmentText(city)}
-                  </li>
-                );
-              })}
+            <ol className="relative grid text-center text-[11px] font-medium text-white/85"
+              style={{ gridTemplateColumns: `repeat(${cities.length}, minmax(0, 1fr))` }} aria-label="Ruta del envío">
+              {cities.map((city, index) => (
+                <li key={index} className="min-w-0 break-words px-2">
+                  <span aria-hidden="true" className={`mx-auto mb-2 block h-3 w-3 rounded-full border-2 transition-colors duration-500 ${index / (cities.length - 1) <= progress ? 'border-brand-orange-hover bg-brand-orange' : 'border-brand-platinum bg-brand-dark'}`} />
+                  {formatShipmentText(city)}
+                </li>
+              ))}
             </ol>
           </div>
         </div>
