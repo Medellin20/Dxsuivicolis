@@ -17,7 +17,7 @@ type Shipment = {
 type Event = { id: string; shipment_id: string; title: string; location: string; description: string | null; occurred_at: string; is_completed: boolean; };
 
 const parseIntermediateCities = (value: string) =>
-  value.split(/\r?\n/).map((city) => city.trim()).filter(Boolean);
+  value.split(/\r?\n|;|,(?=\S)/).map((city) => city.trim()).filter(Boolean);
 
 const demoShipment: Omit<Shipment, 'id' | 'created_at' | 'updated_at'> = {
   tracking_code: 'FEDEX-2409-8472', reference: 'FEDEX-8472', customer_name: 'Andrea García', customer_phone: null,
@@ -246,7 +246,7 @@ function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; 
 function TrackingCard({ shipment, events, onCopy }: { shipment: Shipment; events: Event[]; onCopy: (code: string) => void }) {
   const statusIndex = Math.max(0, statusOptions.indexOf(formatStatus(shipment.current_status)));
   const progress = statusIndex / (statusOptions.length - 1);
-  const cities = [shipment.origin, ...(shipment.intermediate_cities ?? []), shipment.destination];
+  const cities = [shipment.origin, ...(shipment.intermediate_cities ?? []).flatMap(parseIntermediateCities), shipment.destination];
   const trackInset = `${50 / cities.length}%`;
 
   return <div className="animate-rise overflow-hidden rounded-[28px] border border-black/10 bg-white shadow-xl shadow-black/5">
@@ -380,7 +380,7 @@ function EditShipmentRoute({ shipment, onClose, onSaved }: {
             <input name="destination" required defaultValue={formatShipmentText(shipment.destination)} readOnly={saving}
               className="rounded-lg border border-black/15 px-3 py-2 font-normal focus:outline-brand" />
           </label>
-          <IntermediateCitiesField initialValue={shipment.intermediate_cities?.join('\n')} disabled={saving} />
+          <IntermediateCitiesField initialValue={shipment.intermediate_cities?.flatMap(parseIntermediateCities).join('\n')} disabled={saving} />
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <DialogFooter className="gap-2">
             <button type="button" onClick={onClose} disabled={saving} className="rounded-lg px-4 py-2 text-sm font-semibold hover:bg-black/5">Cancelar</button>
