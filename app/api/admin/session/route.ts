@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
-const COOKIE_NAME = 'lc_admin_session';
+const COOKIE_NAME = 'fedex_admin_session';
 const SESSION_DURATION = 60 * 60 * 8;
 
 function sessionSecret() {

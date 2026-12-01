@@ -1,5 +1,5 @@
-import { Home } from '@/app/page';
+import TrackingPortal from '../tracking-portal';
 
 export default function AdminPage() {
-  return <Home adminOnly />;
+  return <TrackingPortal adminOnly />;
 }

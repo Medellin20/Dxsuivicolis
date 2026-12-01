@@ -21,3 +21,123 @@ input::placeholder { color: #969692; }
 @media (prefers-reduced-motion: reduce) {
   .shipment-marker { transition: none; }
 }
+
+.tracking-hero {
+  --hero-photo-height: clamp(13rem, 51vw, 24rem);
+}
+
+.tracking-hero-photo {
+  height: var(--hero-photo-height);
+  overflow: hidden;
+}
+
+.tracking-hero-photo::before,
+.tracking-hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tracking-hero-photo::before {
+  background: url('/fedex-delivery-van.png') center / cover no-repeat;
+}
+
+.tracking-hero-photo::after {
+  background: linear-gradient(to bottom, transparent 65%, theme('colors.brand.DEFAULT'));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tracking-hero-photo::before {
+    animation: delivery-photo-arrival 3.2s cubic-bezier(.2, .65, .3, 1) backwards;
+  }
+
+  @keyframes delivery-photo-arrival {
+    from { transform: perspective(1100px) translate3d(2%, 0, 0) rotateY(-4deg) scale(1.08); }
+    to { transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0) scale(1); }
+  }
+}
+
+.tracking-hero-content {
+  padding-top: calc(var(--hero-photo-height) - 1rem);
+}
+
+@media (min-width: 1024px) {
+  .tracking-hero-photo {
+    height: auto;
+  }
+
+  .tracking-hero-photo::before {
+    background-position: 75% center;
+  }
+
+  .tracking-hero-photo::after {
+    background: linear-gradient(to right, theme('colors.brand.DEFAULT'), transparent 34%);
+  }
+
+  .tracking-hero-content {
+    padding-top: 4rem;
+  }
+}
+
+.delivery-van {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 1.65rem;
+  filter: drop-shadow(0 2px 2px rgba(26, 7, 44, .55));
+}
+
+.delivery-van-body,
+.delivery-van-cab {
+  position: absolute;
+  bottom: .31rem;
+  background: linear-gradient(#fff 64%, #d8d0df 65% 84%, #aea3b8 85%);
+}
+
+.delivery-van-body {
+  left: 0;
+  top: .12rem;
+  width: 1.88rem;
+  display: grid;
+  place-items: center;
+  border-radius: .22rem .14rem .08rem .12rem;
+  color: theme('colors.brand.DEFAULT');
+  font-size: .5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.delivery-van-body span span {
+  color: #c84500;
+}
+
+.delivery-van-cab {
+  right: 0;
+  width: 1.15rem;
+  height: 1.12rem;
+  border-radius: .08rem .6rem .2rem .06rem;
+}
+
+.delivery-van-cab::before {
+  content: '';
+  position: absolute;
+  top: .12rem;
+  left: .18rem;
+  width: .62rem;
+  height: .4rem;
+  background: linear-gradient(145deg, #a9d1e5, #455477);
+  border-radius: .05rem .34rem .04rem .05rem;
+}
+
+.delivery-van-wheel {
+  position: absolute;
+  bottom: 0;
+  width: .61rem;
+  height: .61rem;
+  border: .14rem solid #252032;
+  border-radius: 50%;
+  background: #bdb3c6;
+}
+
+.delivery-van-wheel-rear { left: .36rem; }
+.delivery-van-wheel-front { right: .14rem; }
