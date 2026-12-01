@@ -1,0 +1,22 @@
+# Dépendances
+/node_modules/
+
+# Sorties de build et caches locaux
+/.next/
+/out/
+/.netlify/
+/.vercel/
+/coverage/
+*.tsbuildinfo
+/supabase/.temp/
+/supabase/.branches/
+
+# Variables d’environnement et modèles
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Journaux et fichiers système
+*.log
+.DS_Store
